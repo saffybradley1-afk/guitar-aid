@@ -54,6 +54,7 @@ main[data-v=tuner] .bd,main[data-v=tuner] .cp{display:none}main:not([data-v=tune
 main:not([data-v=find]) .f,main:not([data-v=shapes]) .s,main:not([data-v=key]) .k,main:not([data-v=scales]) .sc,main[data-v=key] .fs,main[data-v=scales] .fs,main[data-v=transpose] .fs{display:none}
 </style></head><body><main data-v="shapes">
 <h1>All-in-One Acoustic Guitar Aid</h1>
+<div id="inst" hidden style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:13px"><div class="row" style="margin:0"><b>Install as an app</b><button id="instGo" class="on" hidden>Install app</button><button id="instHide">Hide</button></div><div id="instInfo" class="mut" style="margin-top:6px"></div></div>
 <div class="grid">
 <section class="card">
 <div class="row" id="view" style="margin:0 0 14px"><button class="chip" data-v="find">Find a chord</button><button class="chip" data-v="shapes">Chord shapes</button><button class="chip" data-v="key">Whole key</button><button class="chip" data-v="scales">Scales</button><button class="chip" data-v="transpose">Transpose</button><button class="chip" data-v="songs">Songs</button><button class="chip" data-v="sets">Set list</button><button class="chip" data-v="tuner">Tuner</button></div>
@@ -440,4 +441,15 @@ let ctx;$('bStrum').onclick=()=>{try{ctx=ctx||new(window.AudioContext||window.we
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+1.8);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+1.9);t+=.06})}catch(e){}};
 render();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+(function(){const box=document.getElementById('inst');if(!box)return;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone)return;
+ try{if(localStorage.getItem('fb_inst_hide')=='1')return}catch(e){}
+ box.hidden=false;let dp=null;const info=document.getElementById('instInfo'),go=document.getElementById('instGo'),ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const chk=async()=>{let sw='service worker not registered',mf='manifest not found';
+  try{const r=await navigator.serviceWorker.getRegistration();if(r)sw=r.active?'service worker running':'service worker starting'}catch(e){}
+  try{const r=await fetch('manifest.webmanifest',{cache:'no-store'});mf=r.ok?'manifest found':'manifest missing'}catch(e){}
+  info.textContent=ios?'On iPhone or iPad: open this page in Safari, tap Share, then Add to Home Screen.':(window.isSecureContext?'secure page':'page is NOT secure')+' \u00b7 '+mf+' \u00b7 '+sw+' \u00b7 '+(dp?'ready: tap Install app':'waiting for the browser to say it can be installed')};
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;go.hidden=false;chk()});
+ go.onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;go.hidden=true;chk()};
+ document.getElementById('instHide').onclick=()=>{box.hidden=true;try{localStorage.setItem('fb_inst_hide','1')}catch(e){}};
+ addEventListener('appinstalled',()=>{box.hidden=true});setTimeout(chk,1200);setInterval(chk,4000)})();
 </script></body></html>
