@@ -1,0 +1,12 @@
+All-in-One Acoustic Guitar Aid: how to install
+
+1. Put ALL the files in this folder on any website host that uses https:// (for example GitHub Pages, Netlify or Cloudflare Pages).
+   index.html must be in the main folder of the site. Keep the files together, do not rename them.
+2. Open the website address in your browser.
+3. Install it:
+   Android (Chrome): menu (three dots) > Install app, or Add to Home screen.
+   iPhone / iPad (Safari): Share button > Add to Home Screen.
+   Windows (Edge or Chrome): click the install icon at the right end of the address bar, or menu > Apps > Install this site as an app.
+4. The first time you use the tuner, allow the microphone when asked.
+
+Your songs and set lists are saved on the device you use. Use Back up and Restore in the Songs tab to copy them to another device.
