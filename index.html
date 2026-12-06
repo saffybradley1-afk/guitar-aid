@@ -57,7 +57,7 @@ main:not([data-v=find]) .f,main:not([data-v=shapes]) .s,main:not([data-v=key]) .
 <div id="inst" hidden style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:13px"><div class="row" style="margin:0"><b>Install as an app</b><button id="instGo" class="on" hidden>Install app</button><button id="instHide">Hide</button></div><div id="instInfo" class="mut" style="margin-top:6px"></div></div>
 <div class="grid">
 <section class="card">
-<div class="row" id="view" style="margin:0 0 14px"><button class="chip" data-v="find">Find a chord</button><button class="chip" data-v="shapes">Chord shapes</button><button class="chip" data-v="key">Whole key</button><button class="chip" data-v="scales">Scales</button><button class="chip" data-v="transpose">Transpose</button><button class="chip" data-v="songs">Songs</button><button class="chip" data-v="sets">Set list</button><button class="chip" data-v="tuner">Tuner</button></div>
+<div class="row" id="view" style="margin:0 0 14px"><button class="chip" data-v="shapes">Chord shapes</button><button class="chip" data-v="find">Find a chord</button><button class="chip" data-v="key">Whole key</button><button class="chip" data-v="scales">Scales</button><button class="chip" data-v="transpose">Transpose</button><button class="chip" data-v="songs">Songs</button><button class="chip" data-v="sets">Set list</button><button class="chip" data-v="tuner">Tuner</button></div>
 <div class="row cp" style="margin:0 0 6px"><label>Capo <select id="capo"></select></label></div>
 <div class="tp" style="margin-top:14px"><h2>Transpose a song</h2>
 <div class="mut" style="font-size:13px;margin-bottom:6px">1. The key the song is in now</div><div class="row" id="tkeys" style="margin:0 0 8px"></div><div class="row" id="tmodes" style="margin:0 0 12px"></div>
@@ -66,7 +66,7 @@ main:not([data-v=find]) .f,main:not([data-v=shapes]) .s,main:not([data-v=key]) .
 <div class="sc" style="margin-top:14px"><h2>Choose a scale: pick a type, then tap a note on the fretboard</h2><div class="row" id="sroots" style="margin:0 0 8px"></div><div class="row" id="stypes" style="margin:0"></div><div class="row" id="smodes" style="margin:12px 0 0"></div></div>
 <div class="s" style="margin-top:14px"><h2>Choose a chord</h2><div class="row" id="roots" style="margin:0 0 8px"></div><div class="row" id="types" style="margin:0"></div></div>
 <div class="k" style="margin-top:14px"><h2>Choose a key</h2><div class="row" id="keys" style="margin:0 0 10px"></div>
-<div class="row"><select id="mode"></select><label><input type="checkbox" id="sev"> 7th chords</label></div>
+<div class="row"><select id="mode"></select><label><input type="checkbox" id="sev"> 7th chords</label><label><input type="checkbox" id="p5"> 5th chords</label></div>
 <div id="chips"></div><p class="mut" style="font-size:13px;margin:12px 0 0">Tap chords to show or hide them on the fretboard. Dots split into colours when a note belongs to several chords; a white ring marks a chord root.</p></div>
 
 </section>
@@ -79,9 +79,10 @@ main:not([data-v=find]) .f,main:not([data-v=shapes]) .s,main:not([data-v=key]) .
 </section>
 <section class="card lb" style="grid-column:1/-1">
 <div id="libList"><div class="row" style="margin:0"><input id="sq" class="inp" placeholder="Search songs or artists" autocomplete="off"><button id="sNew" class="on">+ Add song</button></div><div class="row"><button id="bBack">Back up</button><button id="bRest">Restore</button><span class="mut" style="font-size:13px">move your songs to another device</span></div><div id="bkp" hidden><textarea id="bkt" class="inp" rows="6" style="font:12px ui-monospace,Menlo,Consolas,monospace"></textarea><div class="row" style="margin:6px 0 0"><button id="bImp" class="on" hidden>Import these songs</button><span class="mut" id="bkm" style="font-size:13px"></span></div></div><div id="songs"></div></div>
-<div id="libForm" hidden><h2 id="fTitle">Add a song</h2><input id="ft" class="inp" placeholder="Song name"><input id="fa" class="inp" placeholder="Artist" style="margin-top:8px">
+<div id="libForm" hidden><h2 id="fTitle">Add a song</h2><input id="ft" class="inp" placeholder="Song name"><input id="fa" class="inp" placeholder="Artist" style="margin-top:8px"><input id="fy" class="inp" placeholder="YouTube link (optional): paste the link to the song video" style="margin-top:8px" inputmode="url" autocomplete="off">
 <textarea id="fx" class="inp" rows="14" placeholder="Paste the chords and lyrics here (a first line like Yellow - Coldplay fills in the name and artist)" style="margin-top:8px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre"></textarea>
 <p class="mut" id="fmsg" style="font-size:13px;margin:6px 0"></p><div class="row" style="margin:0"><button id="fSave" class="on">Save song</button><button id="fCancel">Cancel</button><button id="fDel" hidden>Delete song</button></div></div>
+<div id="ytWrap" hidden style="position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--card);padding:6px 0 8px;margin-bottom:8px;border-bottom:1px solid var(--line)"><div class="row" style="margin:0 0 6px"><b>See song</b><button id="ytSm">− Smaller</button><button id="ytBig">+ Bigger</button><a id="ytOpen" target="_blank" rel="noopener" class="mut" style="font-size:13px">Open in YouTube</a><button id="ytX">✕ Close</button></div><div id="ytBox" style="max-width:100%"></div></div>
 <div id="libSong" hidden></div>
 <div id="libSets" hidden><div class="row" style="margin:0"><input id="lnn" class="inp" placeholder="Name a new set list" autocomplete="off"><button id="lAdd" class="on">+ New set list</button></div><div id="lsets"></div></div>
 </section>
@@ -102,7 +103,7 @@ const COL=['#e5484d','#f5a524','#d9c200','#2fb457','#16b6c9','#6b7cff','#d049d8'
 const Q3={'4,7':'','3,7':'m','3,6':'dim','4,8':'aug'};
 const Q7={'4,7,11':'maj7','4,7,10':'7','3,7,10':'m7','3,6,10':'m7b5','3,6,9':'dim7','3,7,11':'m(maj7)','4,8,11':'maj7#5'};
 const T=[['',[0,4,7]],['m',[0,3,7]],['dim',[0,3,6]],['aug',[0,4,8]],['sus2',[0,2,7]],['sus4',[0,5,7]],['5',[0,7]],['6',[0,4,7,9]],['m6',[0,3,7,9]],['7',[0,4,7,10]],['maj7',[0,4,7,11]],['m7',[0,3,7,10]],['m7b5',[0,3,6,10]],['dim7',[0,3,6,9]],['m(maj7)',[0,3,7,11]],['7sus4',[0,5,7,10]],['add9',[0,2,4,7]],['m(add9)',[0,2,3,7]],['9',[0,2,4,7,10]],['maj9',[0,2,4,7,11]],['m9',[0,2,3,7,10]],['aug7',[0,4,8,10]],['7',[0,4,10]],['maj7',[0,4,11]],['m7',[0,3,10]],['m(maj7)',[0,3,11]],['9',[0,2,4,10]],['maj9',[0,2,4,11]],['m9',[0,2,3,10]],['7b9',[0,1,4,7,10]],['7#9',[0,3,4,7,10]],['7b5',[0,4,6,10]],['7#11',[0,4,6,7,10]],['maj7#11',[0,4,6,7,11]],['maj7#5',[0,4,8,11]],['dim(maj7)',[0,3,6,11]],['7sus2',[0,2,7,10]],['13',[0,2,4,7,9,10]],['13',[0,4,7,9,10]],['6/9',[0,2,4,7,9]],['m6/9',[0,2,3,7,9]],['add11',[0,4,5,7]],['m(add11)',[0,3,5,7]],['11',[0,2,4,5,7,10]],['m11',[0,2,3,5,7,10]],['m7(add11)',[0,3,5,7,10]]];
-const st={key:'C',mode:'Major',sev:false,v:'shapes',barre:false,names:true,capo:0,fr:Array(6).fill(null),on:Array(7).fill(true),sel:0,si:0,lr:'C',lt:0,sr:'C',sc:'Major',deg:false,sf:true,an:null,pt:'pos',fg:true,tk:'G',tm:'Major',ts:-1,tc:'',sg:null,ae:null,sq:'',sl:null,del:null,fz:14,sp:3,play:false,kp:false};
+const st={key:'C',mode:'Major',sev:false,v:'shapes',barre:false,names:true,capo:0,fr:Array(6).fill(null),on:Array(7).fill(true),sel:0,si:0,lr:'C',lt:0,sr:'C',sc:'Major',deg:false,sf:true,an:null,pt:'pos',fg:true,tk:'G',tm:'Major',ts:-1,tc:'',sg:null,ae:null,sq:'',sl:null,del:null,fz:14,sp:3,play:false,kp:false,p5:false,yt:null,ys:0};
 let shp=[];
 const pcOf=n=>(((NAT[L.indexOf(n[0])]+[...n.slice(1)].reduce((a,c)=>a+(c=='#'?1:-1),0))%12)+12)%12;
 function spell(){const li=L.indexOf(st.key[0]),t=pcOf(st.key);return MODES[st.mode].map((s,i)=>{const k=(li+i)%7,m=(((t+s-NAT[k])%12)+12)%12,d=m>6?m-12:m;return L[k]+(d>0?'#'.repeat(d):'b'.repeat(-d))})}
@@ -111,6 +112,7 @@ const flatPref=()=>{const q=LT[st.lt][0];return /^(C|F|[A-G]b)$/.test(st.lr)||(/
 function chords(sev){const t=pcOf(st.key),nm=spell(),sp=MODES[st.mode].map(s=>(t+s)%12);
  return nm.map((root,i)=>{const ix=(sev?[0,2,4,6]:[0,2,4]).map(k=>(i+k)%7),pcs=ix.map(k=>sp[k]),g=pcs.slice(1).map(p=>(p-pcs[0]+12)%12).join();
   const q=(sev?Q7:Q3)[g],qq=q===undefined?'':q,mi=g.startsWith('3');
+  if(st.p5&&st.v=='key'){const f5=(pcs[2]-pcs[0]+12)%12;return{rn:RN[i],name:root+(f5==7?'5':f5==6?'5(b5)':'5(#5)'),q:'5',pcs:[pcs[0],pcs[2]],names:[nm[i],nm[(i+4)%7]],root:pcs[0],col:COL[i]}}
   return{rn:(mi?RN[i].toLowerCase():RN[i])+(/dim|b5/.test(qq)?'°':qq=='aug'?'+':''),name:root+qq,q:qq,pcs,names:ix.map(k=>nm[k]),root:pcs[0],col:COL[i]}})}
 function detect(sh){const ns=[];st.fr.forEach((f,s)=>{if(f!==null)ns.push({m:OPEN[s]+f-sh})});if(!ns.length)return null;
  ns.sort((a,b)=>a.m-b.m);const bass=ns[0].m%12,ord=[...new Set(ns.map(n=>n.m%12))],hits=[];
@@ -227,15 +229,15 @@ function setsHTML(){const ls=Object.values(LIB.sets).sort((a,b)=>a.n.localeCompa
   h+=inSet.length?inSet.map((i,n)=>{const s=LIB.songs[i],k=songInfo(s).key;return `<div class="srow"><button class="song" data-sg="${i}"><b>${n+1}. ${esc(s.t)}</b><span class="mut">${esc(s.a)}${k?' · '+esc(k.name):''}</span></button><button data-up="${n}">↑</button><button data-dn="${n}">↓</button><button data-rm="${n}">✕</button></div>`}).join(''):'<p class="mut">No songs in this set list yet.</p>';
   h+=(rest.length?`<div class="row"><select id="lpick">${rest.map(s=>`<option value="${s.id}">${esc(s.t)} – ${esc(s.a)}</option>`).join('')}</select><button id="lpadd" class="on">Add song</button></div>`:'<p class="mut">Add songs in the Songs tab first.</p>')+'</div>'}
  return h}
-function libRender(){if(st.v!='songs'&&st.v!='sets')return;const form=st.ae!==null,song=!form&&st.sg&&LIB.songs[st.sg];
+function libRender(){saveUI();if(st.v!='songs'&&st.v!='sets')return;const form=st.ae!==null,song=!form&&st.sg&&LIB.songs[st.sg];
  $('libForm').hidden=!form;$('libSong').hidden=!song;$('libList').hidden=form||!!song||st.v!='songs';$('libSets').hidden=form||!!song||st.v!='sets';
- if(!song){st.play=false;$('pop').hidden=true}if(song)$('libSong').innerHTML=songView(song);else if(!form&&st.v=='songs')$('songs').innerHTML=songsHTML();else if(!form&&st.v=='sets')$('lsets').innerHTML=setsHTML()}
-function openForm(id){st.ae=id||'new';st.del=null;const s=id&&LIB.songs[id];$('fTitle').textContent=s?'Edit song':'Add a song';$('ft').value=s?s.t:'';$('fa').value=s?s.a:'';$('fx').value=s?s.x:'';$('fmsg').textContent='';$('fDel').hidden=!s;$('fDel').textContent='Delete song';render()}
+ if(!song){st.play=false;$('pop').hidden=true}if(st.yt&&!(song&&ytId(song.y)==st.yt))ytClose();if(song)$('libSong').innerHTML=songView(song);else if(!form&&st.v=='songs')$('songs').innerHTML=songsHTML();else if(!form&&st.v=='sets')$('lsets').innerHTML=setsHTML()}
+function openForm(id){st.ae=id||'new';st.del=null;const s=id&&LIB.songs[id];$('fTitle').textContent=s?'Edit song':'Add a song';$('ft').value=s?s.t:'';$('fa').value=s?s.a:'';$('fy').value=s?(s.y||''):'';$('fx').value=s?s.x:'';$('fmsg').textContent='';$('fDel').hidden=!s;$('fDel').textContent='Delete song';render()}
 $('sq').oninput=e=>{st.sq=e.target.value;libRender()};$('sNew').onclick=()=>openForm(null);$('fCancel').onclick=()=>{st.ae=null;render()};
 $('fSave').onclick=()=>{let t=$('ft').value.trim(),a=$('fa').value.trim(),x=$('fx').value.replace(/\r/g,'');const first=x.split('\n')[0],m=first.match(/^\s*(.+?)\s+[-–—]\s+(.+?)\s*$/);
  if(m&&!chordTok(first)&&(!t||!a)){if(!t)t=m[1];if(!a)a=m[2];x=x.split('\n').slice(1).join('\n').replace(/^\n+/,'')}
  if(!t){$('fmsg').textContent='Please type the song name.';return}if(!x.trim()){$('fmsg').textContent='Please paste the chords and lyrics.';return}
- const id=st.ae!='new'?st.ae:uid(),old=LIB.songs[id];delete shC.__;putS({id,t,a,x,ts:old?old.ts:Date.now()});st.ae=null;st.sg=id;render()};
+ const id=st.ae!='new'?st.ae:uid(),old=LIB.songs[id];delete shC.__;putS(Object.assign({},old||{},{id,t,a,x,y:$('fy').value.trim(),ts:old?old.ts:Date.now()}));st.ae=null;st.sg=id;render()};
 $('fDel').onclick=()=>{if(st.del!=='song'){st.del='song';$('fDel').textContent='Tap again to delete';return}delS(st.ae);st.sg=null;st.ae=null;st.del=null;render()};
 $('songs').onclick=e=>{const b=e.target.closest('[data-sg]');if(b){st.sg=b.dataset.sg;render()}};
 $('libSong').onclick=e=>{const t=e.target.closest('button'),s=LIB.songs[st.sg];if(!t||!s)return;
@@ -283,7 +285,7 @@ function plannerHTML(s,f){const k=f.o.key;if(!k)return'<p class="mut">The key co
  return h+'<div class="row"><button id="dReset">Back to the original</button></div>'}
 const sheet2=x=>x.split('\n').map(l=>chordTok(l)?l.replace(/\S+/g,t=>t.length<=12&&CH.test(t)?`<span class="ch" data-tk="${esc(t)}">${esc(t)}</span>`:esc(t)):esc(l)).join('\n');
 function songView(s){const f=sf(s),k=f.o.key,mn=k?k.mn:'major',kn=pc=>(mn=='major'?MJ:MN)[pc%12]+' '+mn,fl=flOf(k,f.d),txt=xposeText(s.x,f.d,fl),vi2=songInfo({x:txt}),sets=Object.values(LIB.sets).sort((a,b)=>a.n.localeCompare(b.n)),osd=k?(k.pc+f.c0)%12:0;
- let h=`<div class="row" style="margin:0"><button id="dBack">‹ Back</button><button id="dEdit">Edit</button><button id="dTrans">Transpose tab</button></div><h2 style="margin:14px 0 2px">${esc(s.t)}</h2><div class="mut">${esc(s.a)}</div>`;
+ let h=`<div class="row" style="margin:0"><button id="dBack">‹ Back</button><button id="dEdit">Edit</button><button id="dSee" class="${st.yt?'on':''}">See song</button><button id="dTrans">Transpose tab</button></div><div class="mut" id="dYm" style="font-size:13px"></div><h2 style="margin:14px 0 2px">${esc(s.t)}</h2><div class="mut">${esc(s.a)}</div>`;
  h+=k?`<p style="margin:10px 0 2px"><b>Original key:</b> ${esc(kn(osd))}${f.c0?' (written with capo '+f.c0+', shapes in '+esc(kn(k.pc))+')':''}</p><p style="margin:0 0 4px"><b>Now:</b> sing in <b>${esc(kn((osd+f.ks)%12))}</b> · capo ${f.cp||'none'} · you play ${esc(kn((k.pc+f.d)%12))} shapes</p>`:'<p class="mut">Key not found.</p>';
  if(s.pf&&k)h+=`<p style="margin:0 0 4px;color:#16a34a"><b>★ Preferred:</b> ${esc(kn((osd+s.pf.ks)%12))}, capo ${s.pf.cp||'none'}</p>`;
  h+=`<p style="margin:0 0 8px"><b>Chords:</b> ${esc(vi2.uniq.join('  '))}</p>`;
@@ -302,6 +304,7 @@ $('libSong').onclick=e=>{const s=LIB.songs[st.sg];if(!s)return;const t=e.target,
  if(ch){popup(ch.dataset.tk);return}
  if(b){const d=b.dataset;
   if(b.id=='dBack'){st.sg=null;render()}else if(b.id=='dEdit')openForm(st.sg)
+  else if(b.id=='dSee')seeSong(s)
   else if(b.id=='dTrans'){const inf=songInfo(s);if(inf.key){const n=inf.key.name.split(' ')[0];st.tk=KEYS.includes(n)?n:'C';st.tm=inf.key.mode}st.tc=inf.uniq.join(' ');st.v='transpose';st.sg=null;render()}
   else if(b.id=='dAdd'){const l=LIB.sets[$('dSet').value];if(l&&!l.ids.includes(s.id)){l.ids.push(s.id);putL(l);$('dMsg').textContent=' Added'}else $('dMsg').textContent=' Already in that set list'}
   else if(b.id=='bKey'){st.kp=!st.kp;render()}
@@ -344,6 +347,20 @@ $('tuGo').onclick=()=>TU.on?tuStop():tuStart();tuUI();
 $('bBack').onclick=()=>{const j=JSON.stringify(LIB);$('bkp').hidden=false;$('bkt').value=j;$('bImp').hidden=true;$('bkm').textContent='Copy all of this text and keep it safe. Use Restore on the other device.';try{$('bkt').select();navigator.clipboard.writeText(j).then(()=>{$('bkm').textContent='Copied to the clipboard. Paste it somewhere safe, then use Restore on the other device.'}).catch(()=>{})}catch(e){}};
 $('bRest').onclick=()=>{$('bkp').hidden=false;$('bkt').value='';$('bImp').hidden=false;$('bkm').textContent='Paste your backup text here, then tap Import.'};
 $('bImp').onclick=()=>{try{const j=JSON.parse($('bkt').value);if(!j||!j.songs)throw 0;let n=0;Object.values(j.songs).forEach(s=>{if(s&&s.id&&s.t&&s.x){putS(s);n++}});Object.values(j.sets||{}).forEach(l=>{if(l&&l.id&&l.n&&Array.isArray(l.ids))putL(l)});$('bkm').textContent=n+' songs imported.';libRender()}catch(e){$('bkm').textContent='That text is not a valid backup.'}};
+/* ===== keep the app's place when the phone switches apps, and the YouTube See song player ===== */
+const SSK='fb_ui_v1',TABS=['find','shapes','key','scales','transpose','songs','sets','tuner'];
+function saveUI(){try{localStorage.setItem(SSK,JSON.stringify({v:st.v,sg:st.sg,ae:st.ae,sl:st.sl,lr:st.lr,lt:st.lt,key:st.key,mode:st.mode,sev:st.sev,p5:st.p5,capo:st.capo,sr:st.sr,sc:st.sc,pt:st.pt,fg:st.fg,names:st.names,deg:st.deg,sf:st.sf,tk:st.tk,tm:st.tm,ts:st.ts,tc:st.tc,sq:st.sq,fz:st.fz,sp:st.sp,sel:st.sel,kp:st.kp,draft:{t:$('ft').value,a:$('fa').value,x:$('fx').value,y:$('fy').value}}))}catch(e){}}
+try{const j=JSON.parse(localStorage.getItem(SSK)||'null');if(j){Object.keys(j).forEach(k=>{if(k!='draft'&&k!='v'&&k in st)st[k]=j[k]});if(TABS.includes(j.v))st.v=j.v;
+ if(st.ae!==null&&st.ae!=='new'&&!LIB.songs[st.ae])st.ae='new';
+ if(st.ae!==null&&j.draft){$('ft').value=j.draft.t||'';$('fa').value=j.draft.a||'';$('fx').value=j.draft.x||'';$('fy').value=j.draft.y||'';$('fTitle').textContent=st.ae=='new'?'Add a song':'Edit song';$('fDel').hidden=st.ae=='new'}}}catch(e){}
+['ft','fa','fx','fy'].forEach(i=>{$(i).oninput=saveUI});document.addEventListener('visibilitychange',()=>{if(document.hidden)saveUI()});addEventListener('pagehide',saveUI);
+const ytId=u=>{const m=String(u||'').trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);return m?m[1]:null},YW=['min(100%,230px)','min(100%,380px)','100%'];
+function ytSize(d){st.ys=Math.max(0,Math.min(2,st.ys+d));$('ytBox').style.width=YW[st.ys]}
+function ytShow(id){$('ytBox').innerHTML=`<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="See song" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px;display:block"></iframe>`;st.yt=id;ytSize(0);$('ytOpen').href='https://www.youtube.com/watch?v='+id;$('ytWrap').hidden=false}
+function ytClose(){$('ytBox').innerHTML='';$('ytWrap').hidden=true;st.yt=null;const b=$('dSee');if(b)b.classList.remove('on')}
+function seeSong(s){const id=ytId(s.y);if(id){if(st.yt==id)ytClose();else{ytShow(id);$('dSee').classList.add('on')}return}
+ $('dYm').textContent='No video link saved yet. YouTube search has opened: find the song, copy the link of the video, then tap Edit and paste it into the YouTube link box.';window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(s.t+' '+s.a),'_blank')}
+$('ytSm').onclick=()=>ytSize(-1);$('ytBig').onclick=()=>ytSize(1);$('ytX').onclick=ytClose;
 const lookup=()=>{const r=pcOf(st.lr),t=LT[st.lt];return{root:r,q:t[0],pcs:t[1].map(i=>(r+i)%12),name:st.lr+t[0],rn:'',names:[],col:'#00efd1'}};
 const curChord=()=>st.v=='shapes'?lookup():chords(st.sev)[st.sel];
 const FC=['','#00efd1','#ffa800','#ff6b35','#a259ff'];
@@ -395,7 +412,7 @@ function ui(){const cs=chords(st.sev),cap=st.capo,sv=st.v=='shapes';
  $('chips').innerHTML=cs.map((c,i)=>{const a=sv?(!st.lk&&i==st.sel):st.on[i];return `<button class="cc ${a?'':'off'} ${sv&&a?'sel':''}" data-i="${i}" style="border-left-color:${c.col}"><span><b>${c.rn}</b> ${c.name}</span><small>${c.names.join(' ')}${cap?' · play '+pcName((c.root-cap+12)%12)+c.q:''}</small></button>`}).join('');
  $('bNames').classList.toggle('on',st.v=='scales'?st.names&&!st.fg&&!st.deg:st.names);$('bFing').classList.toggle('on',st.fg&&!st.deg);$('bBarre').classList.toggle('on',st.barre);
  $('roots').innerHTML=KEYS.map(k=>`<button class="chip ${k==st.lr?'on':''}" data-r="${k}">${k}</button>`).join('');$('types').innerHTML=LT.map((t,i)=>`<button class="chip ${i==st.lt?'on':''}" data-t="${i}">${tn(t)}</button>`).join('');$('sroots').innerHTML=KEYS.map(k=>`<button class="chip ${k==st.sr?'on':''}" data-r="${k}">${k}</button>`).join('');$('stypes').innerHTML=Object.keys(SC).map(n=>`<button class="chip ${n==st.sc?'on':''}" data-t="${n}">${n}</button>`).join('');$('bDeg').classList.toggle('on',st.deg);const an0=st.an&&st.an.f>=cap?st.an:defAn(),as0=st.pt=='oct'?scalePat(an0)[0].s:an0.s;$('smodes').innerHTML=[['pt:pos','Position with fingers',st.pt=='pos'],['pt:oct','One octave on 3 strings',st.pt=='oct']].concat(st.pt=='oct'?[['ov:1','Root on E or A string',as0<=1],['ov:2','Root on D string',as0==2],['ov:3','Root on G string',as0>=3]]:[]).concat([['f','Show other scale notes',st.sf]]).map(([m,t,on])=>`<button class="chip ${on?'on':''}" data-m="${m}">${t}</button>`).join('');
- $('tkeys').innerHTML=KEYS.map(k=>`<button class="chip ${k==st.tk?'on':''}" data-k="${k}">${k}</button>`).join('');$('tmodes').innerHTML=['Major','Natural minor'].map(m=>`<button class="chip ${m==st.tm?'on':''}" data-m="${m}">${m=='Major'?'Major':'Minor'}</button>`).join('');$('tshift').textContent=(st.ts>0?'+':'')+st.ts+' semitones';$('capo').value=st.capo;$('tres').innerHTML=st.v=='transpose'?tpHTML():'';
+ $('tkeys').innerHTML=KEYS.map(k=>`<button class="chip ${k==st.tk?'on':''}" data-k="${k}">${k}</button>`).join('');$('tmodes').innerHTML=['Major','Natural minor'].map(m=>`<button class="chip ${m==st.tm?'on':''}" data-m="${m}">${m=='Major'?'Major':'Minor'}</button>`).join('');$('tshift').textContent=(st.ts>0?'+':'')+st.ts+' semitones';$('capo').value=st.capo;$('mode').value=st.mode;$('sev').checked=st.sev;$('p5').checked=st.p5;$('tres').innerHTML=st.v=='transpose'?tpHTML():'';
  const nv=st.v=='shapes';['bPrev','bNext','dots','navhint'].forEach(i=>$(i).hidden=!nv);
  }
 function render(){shp=st.v=='shapes'?shapesOf(curChord()):[];if(st.si>=shp.length)st.si=0;if(st.v!='tuner'&&TU.on)tuStop();ui();draw();setBar();libRender();$('dots').innerHTML=shp.map((_,i)=>`<span class="dot ${i==st.si?'on':''}" data-d="${i}"></span>`).join('')}
@@ -404,7 +421,8 @@ $('mode').innerHTML=Object.keys(MODES).map(m=>`<option>${m}</option>`).join('');
 $('capo').innerHTML='<option value="0">None</option>'+Array.from({length:15},(_,i)=>`<option value="${i+1}">Fret ${i+1}</option>`).join('');
 $('view').onclick=e=>{const v=e.target.dataset.v;if(v){st.v=v;st.si=0;st.sg=null;st.ae=null;render()}};
 $('mode').onchange=e=>{st.mode=e.target.value;st.si=0;render()};
-$('sev').onchange=e=>{st.sev=e.target.checked;st.si=0;render()};
+$('sev').onchange=e=>{st.sev=e.target.checked;if(st.sev){st.p5=false;$('p5').checked=false}st.si=0;render()};
+$('p5').onchange=e=>{st.p5=e.target.checked;if(st.p5){st.sev=false;$('sev').checked=false}st.si=0;render()};
 $('capo').onchange=e=>{const d=+e.target.value-st.capo;st.capo=+e.target.value;st.fr=st.fr.map(f=>f===null?null:Math.min(f+d,N));st.an=st.an&&st.an.f>=st.capo?st.an:null;st.si=0;render()};
 $('keys').onclick=e=>{const k=e.target.dataset.k;if(k){st.key=k;st.lk=null;st.si=0;render()}};
 $('chips').onclick=e=>{const b=e.target.closest('.cc');if(!b)return;const i=+b.dataset.i;if(st.v=='shapes'){st.sel=i;st.lk=null;st.si=0}else st.on[i]=!st.on[i];render()};
