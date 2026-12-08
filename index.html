@@ -194,8 +194,10 @@ const delS=id=>{delete LIB.songs[id];Object.values(LIB.sets).forEach(l=>{if(l.id
   if(!snap.size&&(Object.keys(LIB.songs).length||Object.keys(LIB.sets).length)){Object.values(LIB.songs).forEach(putS);Object.values(LIB.sets).forEach(putL);return}
   LIB={songs,sets};keep();libRender()},()=>{dbc=null})}catch(e){dbc=null}})();
 const MJ=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'],MN=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'],byTitle=(a,b)=>a.t.localeCompare(b.t,undefined,{sensitivity:'base'});
-const CH=/^[A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|\+|°|-)?\d{0,2}(?:(?:sus|add|maj|dim|aug)?[#b+-]?\d{0,2})*(?:\/[A-G][#b]?)?$/;
-function chordTok(line){if(/capo/i.test(line))return null;const t=line.replace(/\[[^\]]*\]/g,' ').replace(/(^|\s)[()|]+|[()|]+(?=\s|$)/g,' ').trim().split(/\s+/).filter(Boolean);return t.length&&t.every(x=>x.length<=12&&CH.test(x))?t:null}
+const CH=/^[A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|\+|°|º|-)?\d{0,2}(?:(?:sus|add|maj|min|dim|aug|M|m|º|°)?[#b+-]?\d{0,2})*(?:\/[A-G][#b]?|\/\d)?$/;
+const fixP=x=>{x=x.replace(/^\(+/,'').replace(/^\|+|\|+$/g,'');while(x.endsWith(')')&&(x.match(/\)/g)||[]).length>(x.match(/\(/g)||[]).length)x=x.slice(0,-1);return x};
+const isCh=t=>{t=fixP(t);return t.length>0&&t.length<=16&&CH.test(t.replace(/\([^)]*\)?/g,''))};
+function chordTok(line){if(/capo/i.test(line))return null;const t=line.replace(/^\s*[A-Za-zÀ-ÿ]{3,12}:/,' ').replace(/\b(?:\d+x|x\d+)\b/gi,' ').replace(/\[[^\]]*\]/g,' ').replace(/(^|\s)[()|]+(?=\s|$)/g,' ').trim().split(/\s+/).filter(Boolean);return t.length&&t.every(isCh)?t.map(fixP):null}
 const TQ={'4,7':'maj','3,7':'min','3,6':'dim','4,8':'aug'},chordCls=q=>/^(dim|°|m7b5)/.test(q)?'dim':/^(m(?!aj)|min|-)/.test(q)?'min':'maj';
 function detectKey(seq){const cs=seq.map(parseChord).filter(Boolean);if(!cs.length)return null;let best=null;
  for(const[mode,mn]of[['Major','major'],['Natural minor','minor']])for(let t=0;t<12;t++){const sc=MODES[mode].map(x=>(t+x)%12),tri=sc.map((r,i)=>TQ[[(sc[(i+2)%7]-r+12)%12,(sc[(i+4)%7]-r+12)%12].join()]);let s=0;
@@ -205,8 +207,8 @@ function detectKey(seq){const cs=seq.map(parseChord).filter(Boolean);if(!cs.leng
  return{pc:best.t,mode:best.mode,name:(best.mn=='major'?MJ:MN)[best.t]+' '+best.mn,mn:best.mn}}
 function songInfo(s){const seq=[];let capo=0,seen=false;for(const ln of s.x.split('\n')){const cm=ln.match(/capo\s*[:\-]?\s*(\d+|no)/i);if(cm&&!seen){seen=true;capo=/\d/.test(cm[1])?+cm[1]:0}const tk=chordTok(ln);if(tk)seq.push(...tk)}
  return{seq,uniq:[...new Set(seq)],capo,key:detectKey(seq)}}
-const ALI={'min':'m','mi':'m','-':'m','M':'','maj':'','+':'aug','°':'dim','sus':'sus4','7sus':'7sus4'},shC={},vi={};
-function shapesFor(tok){if(shC[tok])return shC[tok];const c=parseChord(tok);let out=[];if(c){const q=ALI[c.q]!==undefined?ALI[c.q]:c.q;let t=T.find(x=>x[0]==q);if(!t)t=T.find(x=>x[0]==(/^(m(?!aj)|min|-)/.test(c.q)?'m':''));
+const ALI={'min':'m','mi':'m','-':'m','M':'','maj':'','+':'aug','°':'dim','sus':'sus4','7sus':'7sus4','7M':'maj7','M7':'maj7','9M':'maj9','4':'sus4','º':'dim','7+':'aug7','-7':'m7'},shC={},vi={};
+function shapesFor(tok){if(shC[tok])return shC[tok];const c=parseChord(tok);let out=[];if(c){const q0=c.q.replace(/\([^)]*\)?/g,''),q=ALI[q0]!==undefined?ALI[q0]:q0;let t=T.find(x=>x[0]==q);if(!t)t=T.find(x=>x[0]==(/^(m(?!aj)|min|-)/.test(q0)?'m':''));
   const pcs=t[1].map(i=>(c.r+i)%12),cap=st.capo;st.capo=0;try{out=shapesOf({root:c.b!=null?c.b:c.r,pcs})}catch(e){}st.capo=cap}
  return shC[tok]=out}
 function chordSVG(fr){const fl=fr.filter(f=>f!==null&&f>0),mx=fl.length?Math.max(...fl):0,mn=fl.length?Math.min(...fl):1,base=mx<=5?1:mn,X=i=>28+i*19,Y=30,RH=26,b=barre(fr,0);
@@ -267,7 +269,7 @@ function powerShapes(c){const cap=st.capo,Mx=N-cap,OP=OPEN.map(x=>x+cap),out=[];
 const flOf=(k,d)=>{const pc=((k?k.pc:0)+d)%12,m=k&&k.mn=='minor'?(pc+3)%12:pc;return[1,3,5,8,10].includes(m)};
 function xposeTok(tok,d,fl){const c=parseChord(tok);if(!c||!d)return tok;const n=x=>(fl?FL:SH)[(x+d)%12];return n(c.r)+c.q+(c.b!=null?'/'+n(c.b):'')}
 function xposeLine(l,d,fl){if(!d||!chordTok(l))return l;const lead=l.match(/^\s*/)[0],re=/(\S+)(\s*)/g;let out=lead,m;re.lastIndex=lead.length;
- while((m=re.exec(l))){const tk=m[1],nt=tk.length<=12&&CH.test(tk)?xposeTok(tk,d,fl):tk;out+=nt+(m[2]?' '.repeat(Math.max(1,m[2].length-(nt.length-tk.length))):'')}return out}
+ while((m=re.exec(l))){const tk=m[1],nt=isCh(tk)?xposeTok(tk,d,fl):tk;out+=nt+(m[2]?' '.repeat(Math.max(1,m[2].length-(nt.length-tk.length))):'')}return out}
 const xposeText=(x,d,fl)=>x.split('\n').map(l=>xposeLine(l,d,fl)).join('\n');
 function sf(s){const o=songInfo(s),c0=o.capo,ks=s.ks!==undefined?s.ks:(s.pf?s.pf.ks:0),cp=s.cp!==undefined?s.cp:(s.pf?s.pf.cp:c0);return{o,c0,ks,cp,d:((ks+c0-cp)%12+12)%12}}
 function bestCapo(s,ks){const o=songInfo(s),k=o.key;let best=0,bb=99;for(let n=0;n<=9;n++){const d=((ks+o.capo-n)%12+12)%12,fl=flOf(k,d),bad=o.uniq.map(t=>xposeTok(t,d,fl)).filter(t=>!OKS.test(t)).length;if(bad<bb){bb=bad;best=n}}return best}
@@ -287,7 +289,7 @@ function plannerHTML(s,f){const k=f.o.key;if(!k)return'<p class="mut">The key co
  for(let n=0;n<=9;n++){const d=((f.ks+f.c0-n)%12+12)%12,fl=flOf(k,d),nm=f.o.uniq.map(t=>xposeTok(t,d,fl)),bad=nm.filter(t=>!OKS.test(t)).length,pf=s.pf&&s.pf.ks==f.ks&&s.pf.cp==n;
   h+=`<div class="krow ${n==f.cp?'on':''} ${pf?'pf':''}" data-cp="${n}"><b>${n?'Capo '+n:'No capo'}</b> <span class="mut">play ${esc(kn((k.pc+d)%12))} shapes · ${bad?bad+' barre chord'+(bad>1?'s':''):'all easy open chords'}</span><div>${esc(nm.join('  '))}</div><input type="checkbox" class="fv" data-fv="${n}" ${pf?'checked':''}></div>`}
  return h+'<div class="row"><button id="dReset">Back to the original</button></div>'}
-const sheet2=x=>x.split('\n').map(l=>chordTok(l)?l.replace(/\S+/g,t=>t.length<=12&&CH.test(t)?`<span class="ch" data-tk="${esc(t)}">${esc(t)}</span>`:esc(t)):esc(l)).join('\n');
+const sheet2=x=>x.split('\n').map(l=>chordTok(l)?l.replace(/\S+/g,t=>isCh(t)?`<span class="ch" data-tk="${esc(fixP(t))}">${esc(t)}</span>`:esc(t)):esc(l)).join('\n');
 function songView(s){const f=sf(s),k=f.o.key,mn=k?k.mn:'major',kn=pc=>(mn=='major'?MJ:MN)[pc%12]+' '+mn,fl=flOf(k,f.d),txt=xposeText(s.x,f.d,fl),vi2=songInfo({x:txt}),sets=Object.values(LIB.sets).sort((a,b)=>a.n.localeCompare(b.n)),osd=k?(k.pc+f.c0)%12:0;
  let h=`<div class="row" style="margin:0"><button id="dBack">‹ Back</button><button id="dEdit">Edit</button><button id="dSee" class="${st.yt?'on':''}">See song</button><button id="dTrans">Transpose tab</button></div><div class="mut" id="dYm" style="font-size:13px"></div><h2 style="margin:14px 0 2px">${esc(s.t)}</h2><div class="mut">${esc(s.a)}</div>`;
  h+=k?`<p style="margin:10px 0 2px"><b>Original key:</b> ${esc(kn(osd))}${f.c0?' (written with capo '+f.c0+', shapes in '+esc(kn(k.pc))+')':''}</p><p style="margin:0 0 4px"><b>Now:</b> sing in <b>${esc(kn((osd+f.ks)%12))}</b> · capo ${f.cp||'none'} · you play ${esc(kn((k.pc+f.d)%12))} shapes</p>`:'<p class="mut">Key not found.</p>';
