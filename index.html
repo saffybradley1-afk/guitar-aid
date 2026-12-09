@@ -170,7 +170,7 @@ function scalePat(an){const sc=scaleInfo(),cap=st.capo,rp=sc.pcs[0],iv=SC[st.sc]
 /* transpose: move the song's chords by st.ts semitones, then show every capo position and the shapes you would finger */
 const NMS=(pc,fl)=>(fl?FL:SH)[pc],OKS=/^((C|D|E|G|A)(7|maj7|sus2|sus4|add9)?|(A|D|E)m7?|B7|Fmaj7)$/;
 const cnm=(c,fl)=>NMS(c.r,fl)+c.q+(c.b!=null?'/'+NMS(c.b,fl):'');
-function parseChord(x){x=x.replace(/^./,c=>c.toUpperCase());const m=x.match(/^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/);return m?{r:pcOf(m[1]),q:m[2],b:m[3]?pcOf(m[3]):null,t:x}:null}
+function parseChord(x){x=x.replace(/^./,c=>c.toUpperCase()).replace('6/9','69');const m=x.match(/^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/);return m?{r:pcOf(m[1]),q:m[2],b:m[3]?pcOf(m[3]):null,t:x}:null}
 function tpChords(){const txt=(st.tc||'').trim();if(txt){const l=txt.split(/[\s,|]+/).map(parseChord).filter(Boolean);if(l.length)return l}
  const k=st.key,m=st.mode;st.key=st.tk;st.mode=st.tm;const cs=chords(false);st.key=k;st.mode=m;return cs.map(c=>({r:c.root,q:c.q,b:null,t:c.name}))}
 function tpSound(){const np=(pcOf(st.tk)+st.ts+120)%12,mp=st.tm=='Major'?np:(np+3)%12,fl=[1,3,5,8,10].includes(mp);return tpChords().map(c=>{if(!st.ts)return{...c,n:c.t};const x={r:(c.r+st.ts+120)%12,q:c.q,b:c.b==null?null:(c.b+st.ts+120)%12};x.n=cnm(x,fl);return x})}
@@ -207,9 +207,9 @@ function detectKey(seq){const cs=seq.map(parseChord).filter(Boolean);if(!cs.leng
  return{pc:best.t,mode:best.mode,name:(best.mn=='major'?MJ:MN)[best.t]+' '+best.mn,mn:best.mn}}
 function songInfo(s){const seq=[];let capo=0,seen=false;for(const ln of s.x.split('\n')){const cm=ln.match(/capo\s*[:\-]?\s*(\d+|no)/i);if(cm&&!seen){seen=true;capo=/\d/.test(cm[1])?+cm[1]:0}const tk=chordTok(ln);if(tk)seq.push(...tk)}
  return{seq,uniq:[...new Set(seq)],capo,key:detectKey(seq)}}
-const ALI={'min':'m','mi':'m','-':'m','M':'','maj':'','+':'aug','°':'dim','sus':'sus4','7sus':'7sus4','7M':'maj7','M7':'maj7','9M':'maj9','4':'sus4','º':'dim','7+':'aug7','-7':'m7'},shC={},vi={};
+const ALI={'min':'m','mi':'m','-':'m','M':'','maj':'','+':'aug','°':'dim','sus':'sus4','7sus':'7sus4','69':'6/9','7M':'maj7','M7':'maj7','9M':'maj9','4':'sus4','º':'dim','7+':'aug7','-7':'m7'},shC={},vi={};
 function shapesFor(tok){if(shC[tok])return shC[tok];const c=parseChord(tok);let out=[];if(c){const q0=c.q.replace(/\([^)]*\)?/g,''),q=ALI[q0]!==undefined?ALI[q0]:q0;let t=T.find(x=>x[0]==q);if(!t)t=T.find(x=>x[0]==(/^(m(?!aj)|min|-)/.test(q0)?'m':''));
-  const pcs=t[1].map(i=>(c.r+i)%12),cap=st.capo;st.capo=0;try{out=shapesOf({root:c.b!=null?c.b:c.r,pcs})}catch(e){}st.capo=cap}
+  const pcs=t[1].map(i=>(c.r+i)%12),cap=st.capo;st.capo=0;try{out=shapesOf({root:c.b!=null?c.b:c.r,pcs});if(!out.length&&c.b!=null){out=shapesOf({root:c.r,pcs});out.fb=true}if(!out.length&&pcs.length>3){out=shapesOf({root:c.b!=null?c.b:c.r,pcs:pcs.slice(0,3)});out.fb=true}}catch(e){}st.capo=cap}
  return shC[tok]=out}
 function chordSVG(fr){const fl=fr.filter(f=>f!==null&&f>0),mx=fl.length?Math.max(...fl):0,mn=fl.length?Math.min(...fl):1,base=mx<=5?1:mn,X=i=>28+i*19,Y=30,RH=26,b=barre(fr,0);
  let h='<svg viewBox="0 0 150 176" width="130" height="152" style="display:block;margin:6px auto 0">';
@@ -260,7 +260,7 @@ $('libSets').onclick=e=>{const t=e.target.closest('button');if(!t)return;const l
   if(j===null)l.ids.splice(i,1);else if(j>=0&&j<l.ids.length)[l.ids[i],l.ids[j]]=[l.ids[j],l.ids[i]];putL(l);render()}};
 $('libSets').onchange=e=>{if(e.target.id=='lname'){const l=LIB.sets[st.sl],n=e.target.value.trim();if(l&&n){l.n=n;putL(l);render()}}};
 /* ===== power chords, key/capo planner, tappable chords, zoom, auto scroll, tuner ===== */
-function powerShapes(c){const cap=st.capo,Mx=N-cap,OP=OPEN.map(x=>x+cap),out=[];
+function powerShapesOld(c){const cap=st.capo,Mx=N-cap,OP=OPEN.map(x=>x+cap),out=[];
  for(let a=0;a<=3;a++)for(let r=0;r<=Mx;r++){if((OP[a]+r)%12!=c.root)continue;let f=-1;for(let x=Math.max(0,r-1);x<=Math.min(Mx,r+3);x++)if((OP[a+1]+x)%12==c.pcs[1]&&(f<0||Math.abs(x-r-2)<Math.abs(f-r-2)))f=x;if(f<0)continue;
   let g=-1;if(a+2<=5)for(let x=r;x<=Math.min(Mx,r+4);x++)if((OP[a+2]+x)%12==c.root&&(g<0||Math.abs(x-r-2)<Math.abs(g-r-2)))g=x;
   const fr=Array(6).fill(null);fr[a]=r+cap;fr[a+1]=f+cap;if(g>=0)fr[a+2]=g+cap;const vs=[r,f].concat(g>=0?[g]:[]),fl=vs.filter(x=>x>0),mn=fl.length?Math.min(...fl):0,hi=Math.max(...vs),nt=fr.map(x=>x===null?'x':x-cap);
@@ -300,7 +300,7 @@ function songView(s){const f=sf(s),k=f.o.key,mn=k?k.mn:'major',kn=pc=>(mn=='majo
  h+=`<div class="row" style="margin:10px 0 0"><span class="mut">Text</span><button data-z="-1">A−</button><button data-z="1">A+</button><span class="mut" style="margin-left:6px">Auto scroll</span><button id="bPlay" class="${st.play?'on':''}">${st.play?'⏸ Stop':'▶ Start'}</button><button data-sp="-1">−</button><b id="spv">${st.sp}</b><button data-sp="1">+</button></div><div class="mut" style="font-size:13px;margin-top:6px">Tap a red chord to see its shapes.</div>`;
  return h+`<pre class="sheet" id="sheet" style="--fz:${st.fz}px">${sheet2(txt)}</pre>`}
 function popup(tok){const sh=shapesFor(tok),p=$('pop');
- p.innerHTML=sh.length?`<div class="row" style="margin:0 0 4px"><b style="font-size:22px;color:#ef4444">${esc(tok)}</b><span style="color:#9aa6b8;font-size:13px">${sh.length} shapes · swipe sideways to go up the neck</span><button id="px" style="margin-left:auto">✕</button></div><div class="strip">${sh.map(x=>{const v=x.fr.filter(q=>q!==null&&q>0),mn=v.length?Math.min(...v):0;return `<div class="it">${chordSVG(x.fr,88)}<small>${x.fr.includes(0)?'open position':'fret '+mn}</small></div>`}).join('')}</div>`:`<div class="row" style="margin:0"><b style="font-size:22px;color:#ef4444">${esc(tok)}</b><span>no shape found</span><button id="px" style="margin-left:auto">✕</button></div>`;p.hidden=false;ytPlace()}
+ p.innerHTML=sh.length?`<div class="row" style="margin:0 0 4px"><b style="font-size:22px;color:#ef4444">${esc(tok)}</b><span style="color:#9aa6b8;font-size:13px">${sh.length} shapes${sh.fb?' (exact version not available, showing the plain chord)':''} · swipe sideways to go up the neck</span><button id="px" style="margin-left:auto">✕</button></div><div class="strip">${sh.map(x=>{const v=x.fr.filter(q=>q!==null&&q>0),mn=v.length?Math.min(...v):0;return `<div class="it">${chordSVG(x.fr,88)}<small>${x.fr.includes(0)?'open position':'fret '+mn}</small></div>`}).join('')}</div>`:`<div class="row" style="margin:0"><b style="font-size:22px;color:#ef4444">${esc(tok)}</b><span>no shape found</span><button id="px" style="margin-left:auto">✕</button></div>`;p.hidden=false;ytPlace()}
 let raf=0,lastT=0,acc=0;
 function scrollLoop(t){if(!st.play){raf=0;return}const el=$('sheet');if(!el){st.play=false;raf=0;return}const dt=Math.min(.1,(t-lastT)/1000||0);lastT=t;if(Math.abs(el.scrollTop-acc)>2)acc=el.scrollTop;acc+=st.sp*10*dt;el.scrollTop=acc;
  if(el.scrollTop+el.clientHeight>=el.scrollHeight-1&&dt>0){setPlay(false);raf=0;return}raf=requestAnimationFrame(scrollLoop)}
@@ -382,6 +382,15 @@ function triadsOf(c){if(c.pcs.length<3)return[];const cap=st.capo,Mx=N-cap,OP=OP
     out.push({fr,a:s,lo:mn,op:fs.filter(f=>f==0).length,inv:i1,txt:lab[i1]+' · strings '+SN[s]+' '+SN[s+1]+' '+SN[s+2]+' · '+(open?'open shape, ':'')+'frets '+(mn+cap)+'–'+(hi+cap)})}}}
  return out.sort((x,y)=>x.lo-y.lo||x.a-y.a||x.inv-y.inv)}
 $('tmode').onclick=e=>{const k=e.target.dataset.tr;if(k!==undefined){st.tri=k=='1';st.si=0;render()}};
+/* power chords, including inversions such as C#5/G# (fifth in the bass): bass note, the other note on the next string, then the octave notes */
+function powerShapes(c){const cap=st.capo,Mx=N-cap,OP=OPEN.map(x=>x+cap),out=[],pb=c.root,po=c.pcs.find(p=>p!==pb);if(po===undefined||!c.pcs.includes(pb))return out;
+ const pick=(s,pc,lo,hi,near)=>{let b=-1;for(let x=Math.max(0,lo);x<=Math.min(Mx,hi);x++)if((OP[s]+x)%12==pc&&(b<0||Math.abs(x-near)<Math.abs(b-near)))b=x;return b};
+ for(let a=0;a<=4;a++)for(let r=0;r<=Mx;r++){if((OP[a]+r)%12!=pb)continue;const f=pick(a+1,po,r-3,r+4,r+1);if(f<0)continue;
+  const g=a+2<=5?pick(a+2,pb,Math.min(r,f)-1,Math.max(r,f)+3,Math.max(r,f)):-1,h=g>=0&&a+3<=5?pick(a+3,po,Math.min(r,f,g)-1,Math.max(r,f,g)+3,g):-1;
+  for(const vs of[g>=0?[r,f,g]:[r,f],h>=0?[r,f,g,h]:null]){if(!vs||Math.max(...vs)-Math.min(...vs)>4)continue;const fr=Array(6).fill(null);vs.forEach((x,i)=>fr[a+i]=x+cap);
+   const fl=vs.filter(x=>x>0),mn=fl.length?Math.min(...fl):0,hi=Math.max(...vs),nt=fr.map(x=>x===null?'x':x-cap);
+   out.push({fr,a,lo:mn,op:vs.filter(x=>x==0).length,txt:nt.join(nt.some(x=>x>9)?'-':' ')+' · '+(vs.includes(0)?'open shape, ':'')+'frets '+(mn+cap)+'–'+(hi+cap)})}}
+ return out.sort((x,y)=>x.lo-y.lo||x.a-y.a||x.op-y.op)}
 const lookup=()=>{const r=pcOf(st.lr),t=LT[st.lt];return{root:r,q:t[0],pcs:t[1].map(i=>(r+i)%12),name:st.lr+t[0],rn:'',names:[],col:'#00efd1'}};
 const curChord=()=>st.v=='shapes'?lookup():chords(st.sev)[st.sel];
 const FC=['','#00efd1','#ffa800','#ff6b35','#a259ff'];
